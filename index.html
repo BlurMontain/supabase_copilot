@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Integração Supabase</title>
+</head>
+<body>
+    <h1>Exemplo Supabase + HTML</h1>
+
+    <!-- Formulário de login -->
+    <form id="loginForm">
+        <input type="email" id="email" placeholder="Seu e-mail" required>
+        <input type="password" id="password" placeholder="Sua senha" required>
+        <button type="submit">Entrar</button>
+    </form>
+
+    <button id="logoutBtn" style="display:none;">Sair</button>
+
+    <pre id="output"></pre>
+
+    <!-- Importa a biblioteca oficial do Supabase -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        // 🔹 Substitua pelos dados do seu projeto
+        const SUPABASE_URL = "https://xseauhlaktlhrhjrsyew.supabase.co";
+        const SUPABASE_ANON_KEY = "sb_publishable_pXfVDyKiGSKpXhc5T98JEQ_EhiBMxzu";
+
+        // Inicializa o cliente Supabase
+        const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        const output = document.getElementById("output");
+        const loginForm = document.getElementById("loginForm");
+        const logoutBtn = document.getElementById("logoutBtn");
+
+        // Função para exibir mensagens
+        function logMessage(message) {
+            output.textContent += message + "\n";
+        }
+
+        // Login de usuário
+        loginForm.addEventListener("submit", async (e) => {
+            e.preventDefault();
+            const email = document.getElementById("email").value;
+            const password = document.getElementById("password").value;
+
+            try {
+                const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+                if (error) throw error;
+                logMessage("✅ Login realizado com sucesso!");
+                logoutBtn.style.display = "inline-block";
+            } catch (err) {
+                logMessage("❌ Erro no login: " + err.message);
+            }
+        });
+
+        // Logout
+        logoutBtn.addEventListener("click", async () => {
+            await supabase.auth.signOut();
+            logMessage("🔒 Logout realizado.");
+            logoutBtn.style.display = "none";
+        });
+
+        // Exemplo: buscar dados de uma tabela chamada "produtos"
+        async function buscarProdutos() {
+            const { data, error } = await supabase.from("produtos").select("*");
+            if (error) {
+                logMessage("Erro ao buscar produtos: " + error.message);
+            } else {
+                logMessage("📦 Produtos: " + JSON.stringify(data, null, 2));
+            }
+        }
+
+        // Buscar dados ao carregar a página
+        buscarProdutos();
+    </script>
+</body>
+</html>
